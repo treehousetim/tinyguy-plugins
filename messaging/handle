@@ -1,0 +1,5 @@
+#!/bin/bash
+# The messaging plugin's handler (lib/tgmessaging/handle.py): Tiny Guy runs it as the person
+# using the Messages panel, with one call as JSON on stdin; it answers with JSON on stdout.
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+exec python3 -I "$here/lib/run.py" handle

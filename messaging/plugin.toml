@@ -1,0 +1,52 @@
+# Agent messaging: the coding agents in one person's agent terminal send each other
+# messages (tg-tell, tg-ask, tg-reply, tg-read). Plugin API v1 (Tiny Guy's
+# lib/tinyguy/plugins.py checks every key here).
+id = "messaging"
+name = "Agent messaging"
+version = "1.0.0"
+description = "The coding agents in one agent terminal type messages into each other's windows, ask each other questions and wait for the answers."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/messaging"
+
+[requires]
+tinyguy = ">=0.18.0"
+plugin_api = 1
+
+[commands]
+names = ["tg-tell", "tg-ask", "tg-reply", "tg-read"]
+
+[[agent_files]]
+kind = "skill"
+name = "tinyguy-messaging"
+description = "Messages between the coding agents in this Tiny Guy agent terminal. Load it when a message in your window starts with \"[from <agent>\" (another agent's request; it says how to answer), or when you need to ask another agent something (tg-ask), pass something on (tg-tell) or read the end of its screen (tg-read)."
+body = "agent/skill.md"
+
+[[agent_files]]
+kind = "command"
+name = "tell"
+description = "Send a message that needs no answer to another agent in this terminal (tg-tell)"
+argument_hint = "<agent> <message>"
+allowed_commands = ["tg-tell"]
+body = "agent/tell.md"
+
+[[agent_files]]
+kind = "command"
+name = "ask"
+description = "Ask another agent in this terminal a question and wait for its answer (tg-ask)"
+argument_hint = "<agent> <question>"
+allowed_commands = ["tg-ask"]
+body = "agent/ask.md"
+
+[[panels]]
+location = "agent-terminal"
+label = "Messages"
+page = "panel/index.html"
+badge_action = "badge"
+
+[handle]
+admin_actions = []
+
+[settings.paused]
+type = "bool"
+default = false
+label = "Pause messaging between agents on this machine"

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Messages</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="tg.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <h1 class="visually-hidden">Messages</h1>
+    <span class="status" id="status" aria-live="polite"></span>
+    <div class="actions">
+      <button type="button" id="pause" aria-pressed="false">Pause</button>
+      <button type="button" id="copy-thread">Copy thread</button>
+    </div>
+  </header>
+  <div class="note machine" id="machine" hidden>Messaging is paused on this machine (an admin's setting).</div>
+  <div class="note warn" id="loop" role="alert" hidden>
+    <span id="loop-text"></span>
+    <button type="button" id="loop-pause">Pause</button>
+  </div>
+  <div class="note error" id="error" hidden></div>
+  <textarea class="manual" id="manual" readonly hidden aria-label="The thread as Markdown: select it and copy"></textarea>
+  <ol class="thread" id="thread" aria-label="Messages between the agents in this terminal"></ol>
+  <p class="empty" id="empty" hidden>No messages in this terminal yet. They appear here when the agents use tg-tell, tg-ask or tg-reply (or /tell and /ask).</p>
+</body>
+</html>

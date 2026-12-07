@@ -1,0 +1,65 @@
+# Runs on every push and pull request. It checks catalog.toml and each plugin's folder against
+# its plugin.toml, then runs each plugin's tests against Tiny Guy: its newest release, and
+# its main branch. A release without the plugin API (before v0.18.0) is reported and skipped.
+# A red X here means: don't tag a release from this commit.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        core: [release, main]
+    name: test (Tiny Guy ${{ matrix.core }})
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          fetch-depth: 0        # the tags too: tools/check.py checks each <plugin>/vX.Y.Z
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.13"   # Debian 13's Python
+      - name: Tiny Guy (${{ matrix.core }})
+        run: |
+          if [ "${{ matrix.core }}" = main ]; then
+            ref=main
+          else
+            ref=$(curl -fsSL -H "Accept: application/vnd.github+json" \
+                    https://api.github.com/repos/treehousetim/tinyguy/releases/latest \
+                  | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+            case $ref in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $ref"; exit 1 ;; esac
+          fi
+          git clone --quiet --depth 1 --branch "$ref" https://github.com/treehousetim/tinyguy.git "$RUNNER_TEMP/tinyguy"
+          echo "TINYGUY_CORE=$RUNNER_TEMP/tinyguy" >> "$GITHUB_ENV"
+          if [ ! -f "$RUNNER_TEMP/tinyguy/lib/tinyguy/pluginapi.py" ]; then
+            echo "Tiny Guy $ref has no plugin API (it starts at v0.18.0): this leg is skipped"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+          echo "Tiny Guy $ref"
+      - name: tmux and shellcheck (the plugins' tests use tmux)
+        if: env.SKIP != '1'
+        run: sudo apt-get install -y -qq tmux shellcheck >/dev/null
+      - name: The catalog and every plugin's manifest and files
+        if: env.SKIP != '1'
+        run: python3 tools/check.py
+      - name: Each plugin's tests
+        if: env.SKIP != '1'
+        run: |
+          for d in $(python3 tools/check.py --paths); do
+            echo "==> $d"
+            if [ -d "$d/tests" ]; then python3 -m unittest discover -s "$d/tests" -v; fi
+          done
+      - name: shellcheck (each plugin's bin/ and handle)
+        if: env.SKIP != '1'
+        run: |
+          for d in $(python3 tools/check.py --paths); do
+            files=$(find "$d" -path "$d/tests" -prune -o -type f \( -path "$d/bin/*" -o -name handle \) -print)
+            [ -z "$files" ] || shellcheck -S warning $files
+          done
+      - name: Python compiles
+        if: env.SKIP != '1'
+        run: python3 -m compileall -q .

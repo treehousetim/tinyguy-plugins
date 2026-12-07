@@ -1,0 +1,6 @@
+#!/bin/bash
+# tg-tell: messages between the coding agents in one agent terminal (the Tiny Guy plugin
+# "messaging", lib/tgmessaging/tell.py). Tiny Guy links it as /usr/local/bin/tg-tell while
+# the plugin is on; it runs as the person who runs it.
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+exec python3 -I "$here/lib/run.py" tell "$@"
