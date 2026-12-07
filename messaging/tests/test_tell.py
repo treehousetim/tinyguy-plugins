@@ -26,7 +26,7 @@ from tgmessaging import log, tell  # noqa: E402
 class FakeTmux:
     """tmux for tests: one session, its windows, and the pause option."""
 
-    def __init__(self, session="claude-web", me="claude", windows=("claude", "gemini"), paused=False):
+    def __init__(self, session="claude-web", me="claude", windows=("claude", "agy"), paused=False):
         self.session, self.me, self.windows, self.paused = session, me, list(windows), paused
         self.calls: list[tuple[list[str], str | None]] = []
 
@@ -79,70 +79,70 @@ class TellTests(Case):
         return tell.tell(argv, env, t, stdin=stdin, folder=self.folder, logs=self.logs), t
 
     def test_sends_through_a_buffer(self):
-        msg, t = self.send(["gemini", "please", "review", "web/app.py"])
-        self.assertEqual(msg, "Sent to gemini.")
+        msg, t = self.send(["agy", "please", "review", "web/app.py"])
+        self.assertEqual(msg, "Sent to agy.")
         loads = [(a, s) for a, s in t.calls if a[0] == "load-buffer"]
         self.assertEqual(len(loads), 1)
         self.assertEqual(loads[0][1], "[from claude: to answer, run  tg-tell claude '<answer>'] please review web/app.py")
         for args, _ in t.calls:                     # the message never appears in tmux's arguments
             self.assertNotIn("please", " ".join(args))
         paste = next(a for a, _ in t.calls if a[0] == "paste-buffer")
-        self.assertEqual(paste[-2:], ["-t", "=claude-web:=gemini"])
-        self.assertEqual(t.calls[-1][0], ["send-keys", "-t", "=claude-web:=gemini", "Enter"])
+        self.assertEqual(paste[-2:], ["-t", "=claude-web:=agy"])
+        self.assertEqual(t.calls[-1][0], ["send-keys", "-t", "=claude-web:=agy", "Enter"])
         [rec] = self.logged()
         self.assertEqual({k: rec[k] for k in ("kind", "from", "to", "ask", "text")},
-                         {"kind": "tell", "from": "claude", "to": "gemini", "ask": "", "text": "please review web/app.py"})
+                         {"kind": "tell", "from": "claude", "to": "agy", "ask": "", "text": "please review web/app.py"})
 
     def test_sender_is_the_window_never_an_argument(self):
-        _, t = self.send(["claude", "--from", "codex", "hi"], t=FakeTmux(me="gemini"))
+        _, t = self.send(["claude", "--from", "codex", "hi"], t=FakeTmux(me="agy"))
         self.assertEqual(next(s for a, s in t.calls if a[0] == "load-buffer"),
-                         "[from gemini: to answer, run  tg-tell gemini '<answer>'] --from codex hi")
+                         "[from agy: to answer, run  tg-tell agy '<answer>'] --from codex hi")
 
     def test_one_line_and_stdin(self):
-        _, t = self.send(["gemini"], stdin=io.StringIO("two\nlines\x1b[31m here\n"))
+        _, t = self.send(["agy"], stdin=io.StringIO("two\nlines\x1b[31m here\n"))
         self.assertEqual(next(s for a, s in t.calls if a[0] == "load-buffer"), tell.tell_envelope("claude", "two lines [31m here"))
 
     def test_refused_when_off(self):
         fixture.machine(on=False)
         with self.assertRaisesRegex(tell.TellError, "System settings → Plugins"):
-            self.send(["gemini", "hi"])
+            self.send(["agy", "hi"])
         with self.assertRaisesRegex(tell.TellError, "System settings → Plugins"):
-            tell.read(["gemini"], ENV, FakeTmux())
+            tell.read(["agy"], ENV, FakeTmux())
 
     def test_refused_outside_an_agent_terminal(self):
         with self.assertRaisesRegex(tell.TellError, "only inside an agent terminal"):
-            self.send(["gemini", "hi"], env={})
+            self.send(["agy", "hi"], env={})
         with self.assertRaisesRegex(tell.TellError, "isn't a copy's or a group's"):
-            self.send(["gemini", "hi"], t=FakeTmux(session="home"))
+            self.send(["agy", "hi"], t=FakeTmux(session="home"))
         with self.assertRaisesRegex(tell.TellError, "isn't an agent's window"):
-            self.send(["gemini", "hi"], t=FakeTmux(me="bash"))
+            self.send(["agy", "hi"], t=FakeTmux(me="bash"))
         with self.assertRaisesRegex(tell.TellError, "isn't an agent's window"):     # codex is off here
             self.send(["claude", "hi"], t=FakeTmux(me="codex", windows=("claude", "codex")))
         # A group's session counts; a member's own name doesn't.
-        self.assertEqual(self.send(["gemini", "hi"], t=FakeTmux(session="claude-shop"))[0], "Sent to gemini.")
+        self.assertEqual(self.send(["agy", "hi"], t=FakeTmux(session="claude-shop"))[0], "Sent to agy.")
         with self.assertRaises(tell.TellError):
-            self.send(["gemini", "hi"], t=FakeTmux(session="claude-api"))
+            self.send(["agy", "hi"], t=FakeTmux(session="claude-api"))
 
     def test_refused_targets(self):
         for argv, why in ((["claude", "hi"], "own window"), (["codex", "hi"], "isn't turned on"),
-                          (["copilot", "hi"], "isn't an agent"), (["gemini"], "No message")):
+                          (["copilot", "hi"], "isn't an agent"), (["agy"], "No message")):
             with self.subTest(argv), self.assertRaisesRegex(tell.TellError, why):
                 self.send(argv, stdin=io.StringIO(""))
         with self.assertRaisesRegex(tell.TellError, "isn't running in this terminal"):
-            self.send(["gemini", "hi"], t=FakeTmux(windows=("claude",)))
+            self.send(["agy", "hi"], t=FakeTmux(windows=("claude",)))
 
     def test_paused(self):
         with self.assertRaisesRegex(tell.TellError, "paused in this terminal"):
-            self.send(["gemini", "hi"], t=FakeTmux(paused=True))
+            self.send(["agy", "hi"], t=FakeTmux(paused=True))
         self.assertEqual(list(self.folder.iterdir()), [])          # a refused message isn't counted
         [rec] = self.logged()
-        self.assertEqual((rec["kind"], rec["why"], rec["to"]), ("refused", "paused", "gemini"))
+        self.assertEqual((rec["kind"], rec["why"], rec["to"]), ("refused", "paused", "agy"))
         self.assertNotIn("text", rec)
 
     def test_paused_on_the_machine(self):
         fixture.machine(paused=True)
         with self.assertRaisesRegex(tell.TellError, "paused on this machine"):
-            self.send(["gemini", "hi"])
+            self.send(["agy", "hi"])
         self.assertEqual(self.logged()[0]["why"], "machine-paused")
 
     def test_rate_limit(self):
@@ -160,9 +160,9 @@ class TellTests(Case):
         self.assertEqual(stat.S_IMODE(f.stat().st_mode), 0o600)
 
     def test_rate_limit_through_tell(self):
-        self.send(["gemini", "one"])
+        self.send(["agy", "one"])
         with self.assertRaisesRegex(tell.TellError, "Wait"):
-            self.send(["gemini", "two"])
+            self.send(["agy", "two"])
         self.assertEqual([(r["kind"], r.get("why")) for r in self.logged()], [("tell", None), ("refused", "rate")])
 
     def test_runtime_folder(self):
@@ -178,24 +178,24 @@ class TellTests(Case):
                 tell.runtime(env)
 
     def test_read(self):
-        out = tell.read(["gemini", "5"], ENV, t := FakeTmux())
+        out = tell.read(["agy", "5"], ENV, t := FakeTmux())
         self.assertEqual(out.split("\n"), [f"line {i}" for i in range(95, 100)])
-        self.assertIn(["capture-pane", "-p", "-J", "-t", "=claude-web:=gemini", "-S", "-5"], [a for a, _ in t.calls])
-        for bad in (["gemini", "0"], ["gemini", "x"], ["gemini", "99999"], []):
+        self.assertIn(["capture-pane", "-p", "-J", "-t", "=claude-web:=agy", "-S", "-5"], [a for a, _ in t.calls])
+        for bad in (["agy", "0"], ["agy", "x"], ["agy", "99999"], []):
             with self.subTest(bad), self.assertRaises(tell.TellError):
                 tell.read(bad, ENV, FakeTmux())
 
     def test_a_log_failure_doesnt_stop_a_message(self):
         def broken():
             raise OSError("read-only")
-        msg = tell.tell(["gemini", "hi"], ENV, FakeTmux(), folder=self.folder, logs=broken)
-        self.assertEqual(msg, "Sent to gemini.")
+        msg = tell.tell(["agy", "hi"], ENV, FakeTmux(), folder=self.folder, logs=broken)
+        self.assertEqual(msg, "Sent to agy.")
 
     def test_command_exit_codes(self):
         fixture.machine(on=False)
         err = io.StringIO()
         with mock.patch("sys.stderr", err):
-            self.assertEqual(tell.main(["tell", "gemini", "hi"]), 1)
+            self.assertEqual(tell.main(["tell", "agy", "hi"]), 1)
         self.assertIn("tg-tell: Messaging between agents is off", err.getvalue())
 
 
@@ -218,7 +218,7 @@ class AskTests(Case):
         return tell.ask(argv, ENV, t, stdin=stdin, folder=self.folder, poll=0.02, logs=self.logs), t
 
     def reply(self, argv, t=None, stdin=None, sleep=None):
-        t = t or FakeTmux(me="gemini")
+        t = t or FakeTmux(me="agy")
         return tell.reply(argv, ENV, t, stdin=stdin, folder=self.folder, sleep=sleep, logs=self.logs), t
 
     def ask_in_thread(self, argv):
@@ -237,7 +237,7 @@ class AskTests(Case):
 
     def pending_ask(self, **extra) -> tuple[tell.Asks, str]:
         a = tell.Asks(self.folder)
-        rec = {"from": "claude", "to": "gemini", "session": "claude-web", "created": time.time(),
+        rec = {"from": "claude", "to": "agy", "session": "claude-web", "created": time.time(),
                "deadline": time.time() + 600, "pid": os.getpid(), "expired": False, **extra}
         return a, a.create(rec)
 
@@ -246,16 +246,16 @@ class AskTests(Case):
         self.assertEqual(tell.ask_envelope("codex", "k3x9a2", "which port?"),
                          "[from codex, ask k3x9a2: answer with  tg-reply k3x9a2 '<answer>'  "
                          "(or  tg-reply k3x9a2 -  with the answer on stdin)] which port?")
-        self.assertEqual(tell.late_envelope("gemini", "k3x9a2", "line one\nline two"),
-                         "[late answer from gemini to ask k3x9a2] line one line two")
-        self.assertEqual(len(tell.late_envelope("gemini", "a", "x" * 5000)), len("[late answer from gemini to ask a] ") + 2000)
+        self.assertEqual(tell.late_envelope("agy", "k3x9a2", "line one\nline two"),
+                         "[late answer from agy to ask k3x9a2] line one line two")
+        self.assertEqual(len(tell.late_envelope("agy", "a", "x" * 5000)), len("[late answer from agy to ask a] ") + 2000)
 
     def test_ask_reply_and_receive(self):
-        th, out, t, ask_id = self.ask_in_thread(["gemini", "which", "port", "does", "web", "use?"])
+        th, out, t, ask_id = self.ask_in_thread(["agy", "which", "port", "does", "web", "use?"])
         self.assertRegex(ask_id, r"^[a-z0-9]{6}$")
         rec = json.loads((self.asks() / f"{ask_id}.json").read_text())
         self.assertEqual({k: rec[k] for k in ("from", "to", "session")},
-                         {"from": "claude", "to": "gemini", "session": "claude-web"})
+                         {"from": "claude", "to": "agy", "session": "claude-web"})
         self.assertAlmostEqual(rec["deadline"] - rec["created"], tell.DEFAULT_WAIT)
         self.assertEqual(stat.S_IMODE((self.asks() / f"{ask_id}.json").stat().st_mode), 0o600)
         self.assertEqual(stat.S_IMODE(self.asks().stat().st_mode), 0o700)
@@ -271,26 +271,26 @@ class AskTests(Case):
         self.assertIn("was waiting", msg)
         self.assertFalse([a for a, _ in rt.calls if a[0] in ("load-buffer", "paste-buffer")])   # nothing typed
         th.join(5)
-        self.assertEqual(out, [("[answer from gemini]\n8080, from docker/.env", 0)])
+        self.assertEqual(out, [("[answer from agy]\n8080, from docker/.env", 0)])
         self.assertEqual([p.name for p in self.asks().iterdir() if p.name != ".lock"], [])
         ask_rec, reply_rec = self.logged()
         self.assertEqual((ask_rec["kind"], ask_rec["ask"], ask_rec["text"]), ("ask", ask_id, "which port does web use?"))
         self.assertAlmostEqual(ask_rec["deadline"] - ask_rec["t"], tell.DEFAULT_WAIT)
         self.assertEqual({k: reply_rec[k] for k in ("kind", "from", "to", "ask", "text")},
-                         {"kind": "reply", "from": "gemini", "to": "claude", "ask": ask_id, "text": "8080, from docker/.env"})
+                         {"kind": "reply", "from": "agy", "to": "claude", "ask": ask_id, "text": "8080, from docker/.env"})
 
     def test_timeout_then_a_late_reply(self):
-        msg, t = self.ask(["gemini", "--wait", "1", "still", "there?"])
+        msg, t = self.ask(["agy", "--wait", "1", "still", "there?"])
         self.assertEqual(msg[1], 3)
         ask_id = re.search(r"ask ([a-z0-9]+)", msg[0])[1]
         self.assertIn("hasn't answered", msg[0])
-        self.assertIn(f"[late answer from gemini to ask {ask_id}]", msg[0])
+        self.assertIn(f"[late answer from agy to ask {ask_id}]", msg[0])
         self.assertTrue(json.loads((self.asks() / f"{ask_id}.json").read_text())["expired"])
         time.sleep(0.06)                                     # MIN_GAP
         out, rt = self.reply([ask_id, "yes,\nhere"])
         self.assertIn("typed into its window", out)
         self.assertEqual(next(s for a, s in rt.calls if a[0] == "load-buffer"),
-                         f"[late answer from gemini to ask {ask_id}] yes, here")
+                         f"[late answer from agy to ask {ask_id}] yes, here")
         self.assertEqual(next(a for a, _ in rt.calls if a[0] == "paste-buffer")[-2:], ["-t", "=claude-web:=claude"])
         self.assertFalse((self.asks() / f"{ask_id}.json").exists())
         with self.assertRaisesRegex(tell.TellError, "no ask"):
@@ -303,7 +303,7 @@ class AskTests(Case):
             if seconds == 0.02:                     # the wait for the answer: Ctrl-C
                 raise KeyboardInterrupt
         with mock.patch.object(tell.time, "sleep", side_effect=sleep):
-            (out, code), _ = self.ask(["gemini", "hi"])
+            (out, code), _ = self.ask(["agy", "hi"])
         self.assertEqual(code, 3)
         self.assertIn("hasn't answered", out)
 
@@ -314,12 +314,12 @@ class AskTests(Case):
 
     def test_refused_replies(self):
         a, ask_id = self.pending_ask()
-        for argv, t, why in (([ask_id, "hi"], FakeTmux(me="claude"), "no ask"),      # meant for gemini
+        for argv, t, why in (([ask_id, "hi"], FakeTmux(me="claude"), "no ask"),      # meant for agy
                              (["zzzzzz", "hi"], None, "no ask"),                     # unknown
                              (["../x", "hi"], None, "isn't an ask id"),
                              ([ask_id], None, "usage"),
-                             ([ask_id, "hi"], FakeTmux(me="gemini", session="claude-shop"), "no ask"),
-                             ([ask_id, "hi"], FakeTmux(me="gemini", paused=True), "paused")):
+                             ([ask_id, "hi"], FakeTmux(me="agy", session="claude-shop"), "no ask"),
+                             ([ask_id, "hi"], FakeTmux(me="agy", paused=True), "paused")):
             with self.subTest(argv=argv, why=why), self.assertRaisesRegex(tell.TellError, why):
                 self.reply(argv, t=t)
         fixture.machine(on=False)
@@ -374,23 +374,23 @@ class AskTests(Case):
         self.assertEqual(a.answer(ask_id).read_text(), "ok")
 
     def test_ask_refusals(self):
-        for argv, t, why in ((["gemini", "--wait", "0", "hi"], None, "--wait"),
-                             (["gemini", "--wait", "1801", "hi"], None, "--wait"),
-                             (["gemini", "--wait=x", "hi"], None, "--wait"),
+        for argv, t, why in ((["agy", "--wait", "0", "hi"], None, "--wait"),
+                             (["agy", "--wait", "1801", "hi"], None, "--wait"),
+                             (["agy", "--wait=x", "hi"], None, "--wait"),
                              (["claude", "hi"], None, "own window"),
-                             (["gemini", "hi"], FakeTmux(paused=True), "paused")):
+                             (["agy", "hi"], FakeTmux(paused=True), "paused")):
             with self.subTest(argv), self.assertRaisesRegex(tell.TellError, why):
                 self.ask(argv, t=t)
         with self.assertRaisesRegex(tell.TellError, "only inside an agent terminal"):
-            tell.ask(["gemini", "hi"], {}, FakeTmux(), folder=self.folder, logs=self.logs)
+            tell.ask(["agy", "hi"], {}, FakeTmux(), folder=self.folder, logs=self.logs)
         tell.take_turn(self.folder, "claude-web")
         with mock.patch.object(tell, "MIN_GAP", 3), self.assertRaisesRegex(tell.TellError, "Wait"):
-            self.ask(["gemini", "hi"])
+            self.ask(["agy", "hi"])
         self.assertEqual(list(self.asks().glob("*.json")), [])
 
     def test_old_asks_are_removed(self):
         a = tell.Asks(self.folder)
-        old = a.create({"from": "claude", "to": "gemini", "session": "claude-web"})
+        old = a.create({"from": "claude", "to": "agy", "session": "claude-web"})
         a.write(a.answer(old), "x")
         day_ago = time.time() - tell.ASK_TTL - 10
         for p in (a.record(old), a.answer(old)):
@@ -404,7 +404,7 @@ class AskTests(Case):
         fixture.machine(on=False)
         err = io.StringIO()
         with mock.patch("sys.stderr", err):
-            self.assertEqual(tell.main(["ask", "gemini", "hi"]), 1)
+            self.assertEqual(tell.main(["ask", "agy", "hi"]), 1)
             self.assertEqual(tell.main(["reply", "abc123", "hi"]), 1)
         self.assertIn("tg-ask: Messaging between agents is off", err.getvalue())
         self.assertIn("tg-reply: Messaging between agents is off", err.getvalue())
@@ -429,7 +429,7 @@ class TmuxTests(unittest.TestCase):
     def test_tell_and_read(self):
         d = Path(self.d.name)
         self.run_tmux("new-session", "-d", "-s", "claude-web", "-n", "claude", "cat")
-        self.run_tmux("new-window", "-d", "-t", "=claude-web:", "-n", "gemini", "cat")
+        self.run_tmux("new-window", "-d", "-t", "=claude-web:", "-n", "agy", "cat")
         self.addCleanup(self.run_tmux, "kill-server")
         pane = self.run_tmux("display-message", "-p", "-t", "=claude-web:=claude", "#{pane_id}").stdout.strip()
         sock = self.run_tmux("display-message", "-p", "#{socket_path}").stdout.strip()
@@ -437,13 +437,13 @@ class TmuxTests(unittest.TestCase):
         def t(args, stdin=None):
             return subprocess.run(["tmux", *args], input=stdin, env=self.env, capture_output=True, text=True)
         env = {"TMUX": f"{sock},1,0", "TMUX_PANE": pane}
-        msg = tell.tell(["gemini", "hello", "there"], env, t, folder=d, logs=lambda: d)
-        self.assertEqual(msg, "Sent to gemini.")
+        msg = tell.tell(["agy", "hello", "there"], env, t, folder=d, logs=lambda: d)
+        self.assertEqual(msg, "Sent to agy.")
         time.sleep(0.3)
-        self.assertIn(tell.tell_envelope("claude", "hello there"), tell.read(["gemini"], env, t))
+        self.assertIn(tell.tell_envelope("claude", "hello there"), tell.read(["agy"], env, t))
 
     def test_ask_and_reply_end_to_end(self):
-        """Window claude runs tg-ask; window gemini runs a shell loop that reads each line
+        """Window claude runs tg-ask; window agy runs a shell loop that reads each line
         typed into it, takes the ask id from it and answers with tg-reply."""
         d = Path(self.d.name)
         out = d / "out"
@@ -451,16 +451,16 @@ class TmuxTests(unittest.TestCase):
         loop = ("while IFS= read -r line; do "
                 "id=$(printf '%s\\n' \"$line\" | sed -n 's/^\\[from claude, ask \\([a-z0-9]*\\):.*/\\1/p'); "
                 f"[ -n \"$id\" ] && {bin_dir}/tg-reply \"$id\" 'forty-two'; done")
-        self.run_tmux("new-session", "-d", "-s", "claude-web", "-n", "gemini", "bash", "--norc", "-c", loop)
+        self.run_tmux("new-session", "-d", "-s", "claude-web", "-n", "agy", "bash", "--norc", "-c", loop)
         self.addCleanup(self.run_tmux, "kill-server")
         time.sleep(0.3)
         self.run_tmux("new-window", "-d", "-t", "=claude-web:", "-n", "claude", "bash", "--norc", "-c",
-                      f"{bin_dir}/tg-ask gemini --wait 20 'what is six times seven?' > {out} 2>&1; "
+                      f"{bin_dir}/tg-ask agy --wait 20 'what is six times seven?' > {out} 2>&1; "
                       f"echo \"exit $?\" >> {out}; sleep 30")
         deadline = time.time() + 15
         while time.time() < deadline and "exit" not in (out.read_text() if out.exists() else ""):
             time.sleep(0.1)
-        self.assertEqual(out.read_text(), "[answer from gemini]\nforty-two\nexit 0\n")
+        self.assertEqual(out.read_text(), "[answer from agy]\nforty-two\nexit 0\n")
         asks = d / f"tinyguy-messaging-{os.getuid()}" / tell.ASKS
         self.assertEqual([p.name for p in asks.iterdir() if p.name != ".lock"], [])
         kinds = [r["kind"] for r in log.read(d / "tinyguy" / "plugins" / "messaging", "claude-web")]

@@ -3,7 +3,7 @@
 The plugin's code reads Tiny Guy's machine files through tinyguy.pluginapi: the config
 (/etc/tinyguy/config.toml), plugins.json and the installed plugins' folder. This points
 each of them at a temporary folder (removed when the tests end): a config with two projects
-and a group, Gemini CLI turned on and the messaging plugin on; plugins.json with messaging
+and a group, Antigravity CLI turned on and the messaging plugin on; plugins.json with messaging
 1.0.0 installed; and /opt/tinyguy/plugins/messaging/1.0.0 as a link to this plugin.
 
 Tiny Guy's checkout: $TINYGUY_CORE, else ../tinyguy beside this repository. Without one,
@@ -44,7 +44,7 @@ sys.path[:0] = [str(PLUGIN / "lib"), str(CORE / "lib")]
 BASE = ('domain = "example.com"\n\n[[project]]\nname = "web"\nrepo = "acme/web"\n\n'
         '[[project]]\nname = "api"\nrepo = "acme/api"\n\n[[project]]\nname = "docs"\nrepo = "acme/docs"\n\n'
         '[[workspace]]\nname = "shop"\nprojects = ["api", "docs"]\n')
-AGENTS = "\n[agents]\ngemini = true\n"
+AGENTS = "\n[agents]\nagy = true\n"
 ON = AGENTS + '\n[plugins]\non = ["messaging"]\n'
 
 

@@ -1,6 +1,5 @@
 """plugin.toml against Tiny Guy's own check (plugin API v1), and the agent files it writes."""
 import os
-import tomllib
 import unittest
 
 import fixture
@@ -30,14 +29,20 @@ class ManifestTests(unittest.TestCase):
 
     def test_agent_files_render(self):
         pluginapply.check_templates(self.m, fixture.PLUGIN)
-        files = pluginapply.render_files(self.m, fixture.PLUGIN, ["claude", "gemini", "codex", "grok"],
+        files = pluginapply.render_files(self.m, fixture.PLUGIN, ["claude", "codex", "grok", "agy"],
                                          "pat@example.com", {"paused": False})
         self.assertIn("allowed-tools: Bash(tg-ask:*)", files[".claude/commands/ask.md"])
         self.assertIn("$ARGUMENTS", files[".claude/commands/tell.md"])
-        self.assertIn("{{args}}", tomllib.loads(files[".gemini/commands/ask.toml"])["prompt"])
+        # Antigravity CLI: /ask and /tell are skills in the CLI's own folder; the skill in ~/.gemini/config
+        ask = files[".gemini/antigravity-cli/skills/ask/SKILL.md"]
+        self.assertTrue(ask.startswith("---\nname: ask\n"), ask)
+        self.assertIn("Arguments: " + pluginapply.ARGS_TEXT, ask)
+        self.assertIn(".gemini/antigravity-cli/skills/tell/SKILL.md", files)
+        self.assertIn(".gemini/config/skills/tinyguy-messaging/SKILL.md", files)
+        self.assertFalse(any(p.startswith(".gemini/commands/") for p in files))
         for text in files.values():
             self.assertIn("tinyguy:messaging", text)
-            self.assertIn("claude, gemini, codex, grok", text)
+            self.assertIn("claude, codex, grok, agy", text)
         skill = files[".claude/skills/tinyguy-messaging/SKILL.md"]
         for words in ("[from <agent>", "tg-ask", "tg-tell", "tg-reply <id> '<answer>'", "tg-reply <id> - <<'EOF'",
                       "Messages panel"):

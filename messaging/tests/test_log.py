@@ -18,8 +18,8 @@ class LogTests(unittest.TestCase):
         self.folder = Path(self.d.name)
 
     def test_append_and_read(self):
-        log.append(self.folder, "claude-web", log.record("tell", "claude", "gemini", "hi", now=1.0))
-        log.append(self.folder, "claude-web", log.record("ask", "claude", "gemini", "q", ask="abc123", deadline=601.0, now=2.0))
+        log.append(self.folder, "claude-web", log.record("tell", "claude", "agy", "hi", now=1.0))
+        log.append(self.folder, "claude-web", log.record("ask", "claude", "agy", "q", ask="abc123", deadline=601.0, now=2.0))
         recs = log.read(self.folder, "claude-web")
         self.assertEqual([(r["kind"], r["t"], r.get("deadline")) for r in recs], [("tell", 1.0, None), ("ask", 2.0, 601.0)])
         self.assertRegex(recs[0]["id"], r"^[0-9a-f]{8}$")
@@ -33,7 +33,7 @@ class LogTests(unittest.TestCase):
         doesn't block, and neither it nor a link is read or written."""
         f = log.log_path(self.folder, "claude-web")
         os.mkfifo(f)
-        rec = log.record("tell", "claude", "gemini", "hi", now=1.0)
+        rec = log.record("tell", "claude", "agy", "hi", now=1.0)
         with self.assertRaises(OSError):
             log.append(self.folder, "claude-web", rec)
         with self.assertRaises(OSError):
@@ -52,26 +52,26 @@ class LogTests(unittest.TestCase):
 
     def test_trimmed_to_the_last_500(self):
         for i in range(510):
-            log.append(self.folder, "s", log.record("tell", "claude", "gemini", f"m{i}", now=float(i)))
+            log.append(self.folder, "s", log.record("tell", "claude", "agy", f"m{i}", now=float(i)))
         recs = log.read(self.folder, "s")
         self.assertEqual(len(recs), log.KEEP)
         self.assertEqual((recs[0]["text"], recs[-1]["text"]), ("m10", "m509"))
 
     def test_text_cut_at_16_kb(self):
-        rec = log.record("reply", "gemini", "claude", "é" * 10000, ask="x")
+        rec = log.record("reply", "agy", "claude", "é" * 10000, ask="x")
         self.assertTrue(rec["cut"])
         self.assertLessEqual(len(rec["text"].encode()), log.MAX_TEXT)
         self.assertEqual(rec["text"], "é" * 8192)
         self.assertNotIn("cut", log.record("tell", "a", "b", "short"))
 
     def test_refused_records(self):
-        rec = log.record("refused", "claude", "gemini", why="rate")
+        rec = log.record("refused", "claude", "agy", why="rate")
         self.assertEqual((rec["why"], rec["ask"]), ("rate", ""))
         self.assertNotIn("text", rec)
         with self.assertRaises(ValueError):
-            log.record("refused", "claude", "gemini", why="because")
+            log.record("refused", "claude", "agy", why="because")
         with self.assertRaises(ValueError):
-            log.record("shout", "claude", "gemini")
+            log.record("shout", "claude", "agy")
 
     def test_bad_lines_are_skipped(self):
         f = log.log_path(self.folder, "s")

@@ -1,7 +1,7 @@
 # Agent messaging
 
-A Tiny Guy plugin. The coding agents in one agent terminal (Claude Code, Gemini CLI, Codex
-CLI, Grok Build: one tmux window each, in a copy's or a group's agent terminal) type
+A Tiny Guy plugin. The coding agents in one agent terminal (Claude Code, Codex CLI, Grok
+Build, agy (Antigravity CLI): one tmux window each, in a copy's or a group's agent terminal) type
 messages into each other's windows, ask each other questions and wait for the answers. The
 person sees every message in both windows and in the **Messages** panel beside the agent
 terminal.
@@ -56,8 +56,13 @@ person, for each turned-on agent (`<agents>` in the texts lists the turned-on ag
 |---|---|---|---|
 | Claude Code | `/ask <agent> <question>` (`~/.claude/commands/ask.md`) | `/tell <agent> <message>` (`~/.claude/commands/tell.md`) | `~/.claude/skills/tinyguy-messaging/` |
 | Codex CLI | `/prompts:ask <agent> <question>` (`~/.codex/prompts/ask.md`) | `/prompts:tell <agent> <message>` (`~/.codex/prompts/tell.md`) | `~/.agents/skills/tinyguy-messaging/` (`$tinyguy-messaging`) |
-| Gemini CLI | `/ask <agent> <question>` (`~/.gemini/commands/ask.toml`) | `/tell <agent> <message>` (`~/.gemini/commands/tell.toml`) | `~/.agents/skills/tinyguy-messaging/` |
 | Grok Build | `/ask <agent> <question>` (`~/.grok/skills/ask/`) | `/tell <agent> <message>` (`~/.grok/skills/tell/`) | `~/.agents/skills/tinyguy-messaging/` |
+| agy (Antigravity CLI) | `/ask <agent> <question>` (`~/.gemini/antigravity-cli/skills/ask/`) | `/tell <agent> <message>` (`~/.gemini/antigravity-cli/skills/tell/`) | `~/.gemini/config/skills/tinyguy-messaging/` |
+
+agy's rows need Tiny Guy 0.18.2 or later; earlier releases have Gemini CLI in its
+place. Antigravity CLI turns each skill into a slash command of the same name, so `/ask` and
+`/tell` are skills in the folder only the CLI reads, and the text after the command is the
+question or message (Antigravity documents no placeholder for it).
 
 The texts are `agent/skill.md`, `agent/tell.md` and `agent/ask.md`; Tiny Guy adds each
 agent's front matter. Each file carries the line `tinyguy:messaging`; only files with it are

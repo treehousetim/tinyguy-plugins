@@ -138,9 +138,9 @@ check looks again: a name that has since become such a program is unlinked, and 
 tab says so.
 
 **agent_files.** A skill or a slash command, written for each turned-on coding agent in
-each person's home folder, as the person. Tiny Guy writes each agent's own form (front
-matter, or Gemini CLI's TOML) around the body, and a marker line
-(`<!-- tinyguy:<id>: written by Tiny Guy ... -->`, or `# tinyguy:<id>: ...` in TOML); turning
+each person's home folder, as the person. Tiny Guy writes each agent's own front matter
+around the body, and a marker line (`<!-- tinyguy:<id>: written by Tiny Guy ... -->`; the
+TOML command files earlier releases wrote for Gemini CLI carry `# tinyguy:<id>: ...`); turning
 the plugin off removes exactly the files with that whole line. A file the person wrote at the same
 path is left as it is, and links are not followed. Where each agent keeps them:
 
@@ -148,16 +148,16 @@ path is left as it is, and links are not followed. Where each agent keeps them:
 |---|---|---|
 | Claude Code | `~/.claude/skills/<name>/SKILL.md` | `~/.claude/commands/<name>.md` (`/<name>`) |
 | Codex CLI | `~/.agents/skills/<name>/SKILL.md` | `~/.codex/prompts/<name>.md` (`/prompts:<name>`) |
-| Gemini CLI | `~/.agents/skills/<name>/SKILL.md` | `~/.gemini/commands/<name>.toml` (`/<name>`) |
 | Grok Build | `~/.agents/skills/<name>/SKILL.md` | `~/.grok/skills/<name>/SKILL.md` (`/<name>`) |
+| agy (Antigravity CLI; Tiny Guy 0.18.2 or later) | `~/.gemini/config/skills/<name>/SKILL.md` | `~/.gemini/antigravity-cli/skills/<name>/SKILL.md` (a skill: `/<name>`) |
 
 A body is a template. Tiny Guy fills in these variables, each on one line:
 
 | Variable | Value |
 |---|---|
-| `{{agents}}` | the turned-on agents' ids, comma-separated (`claude, gemini`) |
+| `{{agents}}` | the turned-on agents' ids, comma-separated (`claude, agy`) |
 | `{{person}}` | the person's login |
-| `{{args}}` | where the agent puts a command's arguments (`$ARGUMENTS`, or Gemini CLI's `{{args}}`) |
+| `{{args}}` | where the agent puts a command's arguments (`$ARGUMENTS`; for agy the words "the text typed after the command") |
 | `{{settings.<key>}}` | a setting's value (`true` / `false` for a bool) |
 
 Any other `{{...}}` refuses the plugin. Two plugins can't write the same path.

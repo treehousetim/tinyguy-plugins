@@ -40,11 +40,11 @@ class HandleTests(unittest.TestCase):
             log.append(self.folder, "claude-web", r)
 
     def test_thread_and_pending(self):
-        self.add(log.record("ask", "claude", "gemini", "q1", ask="a1", deadline=self.now + 100, now=self.now - 10),
+        self.add(log.record("ask", "claude", "agy", "q1", ask="a1", deadline=self.now + 100, now=self.now - 10),
                  log.record("ask", "claude", "codex", "q2", ask="a2", deadline=self.now + 100, now=self.now - 9),
                  log.record("reply", "codex", "claude", "a", ask="a2", now=self.now - 5),
-                 log.record("ask", "claude", "gemini", "q3", ask="a3", deadline=self.now - 50, now=self.now - 700),
-                 log.record("tell", "gemini", "claude", "x" * 3000, now=self.now - 1))
+                 log.record("ask", "claude", "agy", "q3", ask="a3", deadline=self.now - 50, now=self.now - 700),
+                 log.record("tell", "agy", "claude", "x" * 3000, now=self.now - 1))
         code, ans = self.call({"action": "thread"})
         self.assertEqual(code, 0)
         self.assertEqual(ans["pending"], 1)                       # a1: a2 is answered, a3 past its deadline
@@ -54,7 +54,7 @@ class HandleTests(unittest.TestCase):
         self.assertEqual(self.call({"action": "badge"})[1], {"count": 1})
 
     def test_message_gives_the_whole_text(self):
-        rec = log.record("tell", "gemini", "claude", "y" * 5000)
+        rec = log.record("tell", "agy", "claude", "y" * 5000)
         self.add(rec)
         self.assertEqual(self.call({"action": "message", "id": rec["id"]})[1]["message"]["text"], "y" * 5000)
         for bad in ({"action": "message", "id": "../x"}, {"action": "message", "id": "00000000"}):
@@ -86,7 +86,7 @@ class HandleTests(unittest.TestCase):
 
     def test_answer_fits_the_budget(self):
         for i in range(500):
-            self.add(log.record("tell", "claude", "gemini", f"{i:04d}" + "z" * 1990, now=float(i)))
+            self.add(log.record("tell", "claude", "agy", f"{i:04d}" + "z" * 1990, now=float(i)))
         _, ans = self.call({"action": "thread"})
         self.assertLessEqual(len(json.dumps(ans).encode()), 256 * 1024)
         self.assertEqual(ans["messages"][-1]["text"][:4], "0499")         # the newest are kept
