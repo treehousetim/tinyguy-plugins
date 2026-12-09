@@ -1,0 +1,44 @@
+# Pull requests: tg-pr opens a pull request from a copy's branch with gh, or updates the open
+# one, after the copy's required Tiny Guy checks passed; /pr has the coding agent write the
+# summary first; a panel on each copy's card shows the pull request. Plugin API v1 (Tiny Guy's
+# lib/tinyguy/plugins.py checks every key here).
+id = "pr"
+name = "Pull requests"
+version = "1.0.0"
+description = "Open a pull request from a copy's branch once its required checks pass (tg-pr, /pr), with the checks' results in its description, and see its state, reviews and CI on the copy's card."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/pr"
+
+[requires]
+tinyguy = ">=0.18.21"
+plugin_api = 1
+
+[commands]
+names = ["tg-pr"]
+
+[[agent_files]]
+kind = "skill"
+name = "tinyguy-pr"
+description = "Pull requests from a Tiny Guy copy with tg-pr. Load it when the person asks to open, update or look at the pull request (PR) for this copy's branch, or when the work on a branch is done and ready for review."
+body = "agent/skill.md"
+
+[[agent_files]]
+kind = "command"
+name = "pr"
+description = "Open a pull request for this copy's branch, or update the open one: commit, run the checks, write a summary, then tg-pr"
+argument_hint = "[notes for the summary, or draft]"
+allowed_commands = ["tg-pr"]
+body = "agent/pr.md"
+
+[[panels]]
+location = "card"
+label = "Pull request"
+page = "panel/index.html"
+
+[handle]
+admin_actions = []
+
+[settings.draft_default]
+type = "bool"
+default = false
+label = "Open pull requests as drafts unless tg-pr is given --ready"

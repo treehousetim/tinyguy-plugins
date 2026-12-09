@@ -1,0 +1,6 @@
+#!/bin/bash
+# tg-pr: open a pull request from a copy's branch, or update the open one (the Tiny Guy
+# plugin "pr", lib/tgpr/cli.py). Tiny Guy links it as /opt/tinyguy/bin/tg-pr while the
+# plugin is on; it runs as the person who runs it.
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+exec python3 -I "$here/lib/run.py" tg-pr "$@"

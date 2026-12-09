@@ -22,3 +22,9 @@ id = "fix-errors"
 name = "Fix errors"
 description = "A copy's errors as a short brief for coding agents (tg-errors-brief), a /fix-errors command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent."
 path = "fix-errors"
+
+[[plugin]]
+id = "pr"
+name = "Pull requests"
+description = "Open a pull request from a copy's branch once its required checks pass (tg-pr, /pr), with the checks' results in its description, and see its state, reviews and CI on the copy's card."
+path = "pr"

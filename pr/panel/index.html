@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Pull request</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="tg.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <h1 class="visually-hidden">Pull request</h1>
+  <div class="bar">
+    <span class="status" id="status" aria-live="polite"></span>
+    <button type="button" id="refresh">Refresh</button>
+  </div>
+  <div class="error" id="error" role="alert" hidden></div>
+  <div id="copies"></div>
+</body>
+</html>
