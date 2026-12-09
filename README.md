@@ -329,6 +329,7 @@ before importing it (see [messaging/tests/fixture.py](messaging/tests/fixture.py
 | `TINYGUY_PLUGINS_STATE` | `/var/lib/tinyguy/plugins.json` |
 | `TINYGUY_PLUGINS_DIR` | `/opt/tinyguy/plugins` |
 | `TINYGUY_PROJECTS_D`, `TINYGUY_GROUPS_D` | `/etc/tinyguy/projects.d`, `groups.d` |
+| `TINYGUY_LISTS_DIR` | `/var/lib/tinyguy/lists` (each person's list of copies and groups: `sessions()` and `Terminal.of()` read it) |
 
 Tests that need tmux skip themselves when it isn't installed; CI installs it. Tiny Guy's
 own container test (`tests/container/plugins.sh` in the Tiny Guy repository) installs this

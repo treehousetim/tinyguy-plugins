@@ -12,6 +12,7 @@ every test module is skipped.
 import atexit
 import json
 import os
+import pwd
 import shutil
 import sys
 import tempfile
@@ -29,7 +30,7 @@ atexit.register(shutil.rmtree, TMP, True)
 CONFIG = TMP / "config.toml"
 STATE = TMP / "plugins.json"
 PLUGINS = TMP / "plugins"
-for sub in ("projects.d", "groups.d"):
+for sub in ("projects.d", "groups.d", "lists"):
     (TMP / sub).mkdir()
 (PLUGINS / "messaging").mkdir(parents=True)
 (PLUGINS / "messaging" / "1.0.0").symlink_to(PLUGIN)
@@ -37,7 +38,8 @@ for sub in ("projects.d", "groups.d"):
 
 ENV = {"TINYGUY_CORE": str(CORE), "TINYGUY_CONFIG": str(CONFIG), "TINYGUY_PLUGINS_STATE": str(STATE),
        "TINYGUY_PLUGINS_DIR": str(PLUGINS), "TINYGUY_PROJECTS_D": str(TMP / "projects.d"),
-       "TINYGUY_GROUPS_D": str(TMP / "groups.d"), "TINYGUY_MACHINE_CONFIG": str(TMP / "none.toml")}
+       "TINYGUY_GROUPS_D": str(TMP / "groups.d"), "TINYGUY_MACHINE_CONFIG": str(TMP / "none.toml"),
+       "TINYGUY_LISTS_DIR": str(TMP / "lists")}
 os.environ.update(ENV)
 sys.path[:0] = [str(PLUGIN / "lib"), str(CORE / "lib")]
 
@@ -46,6 +48,15 @@ BASE = ('domain = "example.com"\n\n[[project]]\nname = "web"\nrepo = "acme/web"\
         '[[workspace]]\nname = "shop"\nprojects = ["api", "docs"]\n')
 AGENTS = "\n[agents]\nagy = true\n"
 ON = AGENTS + '\n[plugins]\non = ["messaging"]\n'
+
+
+# The person's own list (Tiny Guy 0.18.x keeps one per account: the agent terminals are its
+# copies and groups): the same three copies and the group as the config's.
+LIST = {"version": 1,
+        "copies": [{"name": n, "repo": f"acme/{n}", "branch": "", "label": n, "origin": "catalog", "added": 0}
+                   for n in ("web", "api", "docs")],
+        "groups": [{"name": "shop", "label": "shop", "copies": ["api", "docs"], "catalog": "shop", "formerly": []}]}
+(TMP / "lists" / f"{pwd.getpwuid(os.getuid()).pw_name}.json").write_text(json.dumps(LIST))
 
 
 def machine(on: bool = True, paused: bool = False, agents: str = AGENTS) -> None:
