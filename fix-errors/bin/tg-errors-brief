@@ -1,0 +1,6 @@
+#!/bin/bash
+# tg-errors-brief: a copy's errors as a short brief for a coding agent (the Tiny Guy plugin
+# "fix-errors", lib/tgfixerrors/brief.py). Tiny Guy links it as /opt/tinyguy/bin/tg-errors-brief
+# while the plugin is on; it runs as the person who runs it.
+here=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+exec python3 -I "$here/lib/run.py" brief "$@"

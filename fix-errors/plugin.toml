@@ -1,0 +1,39 @@
+# Fix errors: a copy's errors (Tiny Guy's `dev errors <copy> --json`, from the [errors] table
+# of its .tinyguy.toml) as a short brief for coding agents (tg-errors-brief), a /fix-errors
+# command and skill that find, reproduce and fix one, and a card panel that sends an error to
+# the copy's agent. Plugin API v1 (Tiny Guy's lib/tinyguy/plugins.py checks every key here).
+id = "fix-errors"
+name = "Fix errors"
+version = "1.0.0"
+description = "A copy's errors as a short brief for coding agents (tg-errors-brief), a /fix-errors command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/fix-errors"
+
+[requires]
+tinyguy = ">=0.18.25"
+plugin_api = 1
+
+[commands]
+names = ["tg-errors-brief"]
+
+[[agent_files]]
+kind = "skill"
+name = "tinyguy-fix-errors"
+description = "Fixing the errors a Tiny Guy copy's logs show (its .tinyguy.toml [errors] table). Load it when the person asks you to fix the site's errors, look at what is failing in its logs, or work on an error from dev errors or tg-errors-brief."
+body = "agent/skill.md"
+
+[[agent_files]]
+kind = "command"
+name = "fix-errors"
+description = "Pick one of this copy's errors (dev errors), find its code, reproduce it, fix it and check that it stops"
+argument_hint = "[<copy>] [<n> | <text>]"
+allowed_commands = ["tg-errors-brief"]
+body = "agent/fix-errors.md"
+
+[[panels]]
+location = "card"
+label = "Fix errors"
+page = "panel/index.html"
+
+[handle]
+admin_actions = []

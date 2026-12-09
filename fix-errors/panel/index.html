@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Fix errors</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="tg.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <h1 class="visually-hidden">Fix errors</h1>
+  <header class="bar">
+    <label class="pick" id="copy-pick" hidden>Copy <select id="copy"></select></label>
+    <label class="pick" id="agent-pick" hidden>Agent <select id="agent"></select></label>
+    <button type="button" id="again">Read again</button>
+  </header>
+  <p class="summary" id="summary" aria-live="polite">Reading errors…</p>
+  <div class="note" id="not-running" hidden>
+    <span id="not-running-text"></span>
+    <button type="button" id="open-agent"></button>
+  </div>
+  <div class="note error" id="error" role="alert" hidden></div>
+  <ol class="errors" id="list" aria-label="Errors, newest first"></ol>
+  <ul class="notes" id="notes"></ul>
+</body>
+</html>

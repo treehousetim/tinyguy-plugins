@@ -16,3 +16,9 @@ id = "issues"
 name = "GitHub issues"
 description = "The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (tg-issue, /issue)."
 path = "issues"
+
+[[plugin]]
+id = "fix-errors"
+name = "Fix errors"
+description = "A copy's errors as a short brief for coding agents (tg-errors-brief), a /fix-errors command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent."
+path = "fix-errors"

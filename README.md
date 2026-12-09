@@ -9,6 +9,7 @@ released on its own.
 |---|---|
 | [messaging](messaging/) | The coding agents in one agent terminal type messages into each other's windows, ask each other questions and wait for the answers, with a Messages panel beside the terminal. |
 | [issues](issues/) | The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (`tg-issue`, `/issue`). |
+| [fix-errors](fix-errors/) | A copy's errors (`dev errors`) as a short brief for coding agents, a `/fix-errors` command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent. |
 
 ## Installing a plugin on Tiny Guy
 
