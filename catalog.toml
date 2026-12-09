@@ -28,3 +28,9 @@ id = "pr"
 name = "Pull requests"
 description = "Open a pull request from a copy's branch once its required checks pass (tg-pr, /pr), with the checks' results in its description, and see its state, reviews and CI on the copy's card."
 path = "pr"
+
+[[plugin]]
+id = "screenshots"
+name = "Screenshots"
+description = "tg-shot takes screenshots of a page on a copy's own site with headless Chrome in the person's own Docker, and prints the page's console errors, so coding agents can see the pages they change."
+path = "screenshots"

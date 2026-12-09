@@ -11,6 +11,7 @@ released on its own.
 | [issues](issues/) | The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (`tg-issue`, `/issue`). |
 | [fix-errors](fix-errors/) | A copy's errors (`dev errors`) as a short brief for coding agents, a `/fix-errors` command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent. |
 | [pr](pr/) | Open a pull request from a copy's branch once its required checks pass (`tg-pr`, `/pr`), with the checks' results in its description, and see its state, reviews and CI on the copy's card. |
+| [screenshots](screenshots/) | `tg-shot` takes screenshots of a page on a copy's own site (1280 and 390 pixels wide) with headless Chrome in the person's own Docker, and prints its console errors; a skill and `/shot` tell the coding agents to look at the pages they change. |
 
 ## Installing a plugin on Tiny Guy
 

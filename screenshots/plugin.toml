@@ -1,0 +1,30 @@
+# Screenshots: tg-shot takes a screenshot of a page on a copy's own site with headless Chrome
+# in the person's own Docker, so coding agents can look at the pages they change. Plugin API
+# v1 (Tiny Guy's lib/tinyguy/plugins.py checks every key here).
+id = "screenshots"
+name = "Screenshots"
+version = "1.0.0"
+description = "tg-shot takes screenshots of a page on a copy's own site (1280 and 390 pixels wide) with headless Chrome in the person's own Docker, and prints the page's console errors, so coding agents can see the pages they change."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/screenshots"
+
+[requires]
+tinyguy = ">=0.18.0"
+plugin_api = 1
+
+[commands]
+names = ["tg-shot"]
+
+[[agent_files]]
+kind = "skill"
+name = "tinyguy-screenshots"
+description = "Screenshots of this copy's own site (tg-shot). Load it after you change anything that affects how a page looks or behaves in the browser (templates, components, CSS, front-end scripts), before you say a UI change is done, and when the person asks what a page looks like or why it shows an error."
+body = "agent/skill.md"
+
+[[agent_files]]
+kind = "command"
+name = "shot"
+description = "Take screenshots of a page on this copy's site and look at them (tg-shot)"
+argument_hint = "[copy] <path> [--width N] [--full] [--console]"
+allowed_commands = ["tg-shot"]
+body = "agent/shot.md"
