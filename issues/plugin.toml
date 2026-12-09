@@ -1,0 +1,29 @@
+# GitHub issues: the issues of a copy's own GitHub repository (its origin), read and
+# worked on through gh, as the person (tg-issue, /issue, the tinyguy-issues skill).
+# Plugin API v1 (Tiny Guy's lib/tinyguy/plugins.py checks every key here).
+id = "issues"
+name = "GitHub issues"
+version = "1.0.0"
+description = "The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (tg-issue, /issue)."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/issues"
+
+[requires]
+tinyguy = ">=0.18.0"
+plugin_api = 1
+
+[commands]
+names = ["tg-issue"]
+
+[[agent_files]]
+kind = "skill"
+name = "tinyguy-issues"
+description = "GitHub issues of the repository you work in (tg-issue). Load it when the person asks you to read, list, start or work on a GitHub issue (#n), or to comment on one."
+body = "agent/skill.md"
+
+[[agent_files]]
+kind = "command"
+name = "issue"
+description = "Read a GitHub issue of this copy's repository and work on it (tg-issue)"
+argument_hint = "<number> [start]"
+body = "agent/issue.md"

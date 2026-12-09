@@ -8,6 +8,7 @@ released on its own.
 | Plugin | What it does |
 |---|---|
 | [messaging](messaging/) | The coding agents in one agent terminal type messages into each other's windows, ask each other questions and wait for the answers, with a Messages panel beside the terminal. |
+| [issues](issues/) | The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (`tg-issue`, `/issue`). |
 
 ## Installing a plugin on Tiny Guy
 

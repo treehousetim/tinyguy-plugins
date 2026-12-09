@@ -10,3 +10,9 @@ id = "messaging"
 name = "Agent messaging"
 description = "The coding agents in one agent terminal type messages into each other's windows, ask each other questions and wait for the answers, with a Messages panel beside the terminal."
 path = "messaging"
+
+[[plugin]]
+id = "issues"
+name = "GitHub issues"
+description = "The coding agents read a GitHub issue of the copy's repository as a brief, start a branch for it, and refer to it in commits (tg-issue, /issue)."
+path = "issues"
