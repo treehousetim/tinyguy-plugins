@@ -34,3 +34,9 @@ id = "screenshots"
 name = "Screenshots"
 description = "tg-shot takes screenshots of a page on a copy's own site with headless Chrome in the person's own Docker, and prints the page's console errors, so coding agents can see the pages they change."
 path = "screenshots"
+
+[[plugin]]
+id = "design-system"
+name = "Design system"
+description = "Shows a copy's design system (from Claude's Design System type, or Design Tokens Community Group files): colors with contrast, type, spacing, radius, shadows, components, assets and its guide, on the copy's card and beside the agent terminal."
+path = "design-system"

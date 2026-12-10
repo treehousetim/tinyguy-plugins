@@ -12,6 +12,7 @@ released on its own.
 | [fix-errors](fix-errors/) | A copy's errors (`dev errors`) as a short brief for coding agents, a `/fix-errors` command that finds, reproduces and fixes one, and a card panel that sends an error to the copy's agent. |
 | [pr](pr/) | Open a pull request from a copy's branch once its required checks pass (`tg-pr`, `/pr`), with the checks' results in its description, and see its state, reviews and CI on the copy's card. |
 | [screenshots](screenshots/) | `tg-shot` takes screenshots of a page on a copy's own site (1280 and 390 pixels wide) with headless Chrome in the person's own Docker, and prints its console errors; a skill and `/shot` tell the coding agents to look at the pages they change. |
+| [design-system](design-system/) | A copy's design system (exported from Claude's Design System type, or Design Tokens Community Group files) in a panel on the copy's card and beside the agent terminal: colors with contrast, type, spacing, radius, shadows, component previews, assets and its guide. |
 
 ## Installing a plugin on Tiny Guy
 
@@ -113,6 +114,10 @@ badge_action = "badge"              # optional, agent-terminal only: a handler a
 
 [handle]
 admin_actions = ["reset"]           # actions only admins may call (Tiny Guy checks the person's role)
+
+[files]                             # Tiny Guy 0.18.38 or later
+serve = true                        # the handler's "file" action is served at /plugins/<id>/<version>/files/<copy>/<path>
+google_fonts = true                 # optional: panels and served files may load Google Fonts
 
 [settings.greeting]
 type = "text"                       # "bool", "choice" or "text"

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Design system</title>
+  <link rel="stylesheet" href="panel.css">
+  <script src="tg.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="panel.js" defer></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="side" id="side">
+      <input type="search" class="search" id="search" placeholder="Search" aria-label="Search the design system" autocomplete="off">
+      <nav aria-label="Sections">
+        <ul class="nav" id="nav"></ul>
+        <ul class="nav files" id="nav-files"></ul>
+      </nav>
+    </aside>
+    <main class="main" id="main">
+      <div class="top" id="top">
+        <select id="nav-select" aria-label="Section"></select>
+        <input type="search" class="search" id="search-narrow" placeholder="Search" aria-label="Search the design system" autocomplete="off">
+      </div>
+      <div class="pickers" id="pickers" hidden>
+        <label id="copy-pick" hidden>Copy <select id="copy"></select></label>
+        <label id="ds-pick" hidden>Design system <select id="ds"></select></label>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="page" id="page"></div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+# Design system: a copy's design system (exported from Claude's Design System type, or
+# Design Tokens Community Group files) in a panel on the copy's card, beside the agent
+# terminal and full screen. Plugin API v1 (Tiny Guy's lib/tinyguy/plugins.py checks every
+# key here).
+id = "design-system"
+name = "Design system"
+version = "1.0.0"
+description = "Shows a copy's design system (from Claude's Design System type, or Design Tokens Community Group files): colors with contrast, type, spacing, radius, shadows, components, assets and its guide, on the copy's card and beside the agent terminal."
+license = "MIT"
+homepage = "https://github.com/treehousetim/tinyguy-plugins/tree/main/design-system"
+
+[requires]
+tinyguy = ">=0.18.38"
+plugin_api = 1
+
+[[panels]]
+location = "card"
+label = "Design"
+page = "panel/index.html"
+
+[[panels]]
+location = "agent-terminal"
+label = "Design"
+page = "panel/index.html"
+
+[handle]
+admin_actions = []
+
+[files]
+serve = true
+google_fonts = true
